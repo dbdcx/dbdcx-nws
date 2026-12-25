@@ -3,7 +3,7 @@ title: "NWS: U.S. Weather Warnings"
 description: >
   The current watches, warnings and advisories for weather in the United States with their areas, from the National
   Weather Service.
-version: 0.0.1
+version: 0.0.2
 logo:
   light_theme: logo/light.svg
   dark_theme: logo/dark.svg
