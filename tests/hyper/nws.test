@@ -1,0 +1,9 @@
+# Hyper knows the columns of every function. No row is asked for, so no request is sent
+query N
+SELECT count(*) FROM (SELECT * FROM nws_warnings('-125.0,24.0,-66.0,50.0') LIMIT 0)
+----
+0
+
+# No bbox
+statement error 42P13 user
+SELECT * FROM nws_warnings('1,2,3')

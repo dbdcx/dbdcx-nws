@@ -1,0 +1,76 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "id": 1,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [-87.61, 30.67],
+      [-87.64, 30.65],
+      [-87.53, 30.57],
+      [-87.52, 30.53],
+      [-87.46, 30.5],
+      [-87.42, 30.5],
+      [-87.47, 30.6],
+      [-87.61, 30.67]
+     ]
+    ]
+   },
+   "properties": {
+    "objectid": 1,
+    "prod_type": "Flood Warning",
+    "msg_type": "FLS",
+    "phenom": "FL",
+    "url": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.1585de11a1d0689bd62c8ed516e8f74036dd9b66.001.1",
+    "expiration": "2026-12-25T20:00:00-06:00",
+    "onset": "2026-12-25T12:42:00-06:00",
+    "ends": "2026-12-25T19:52:00-06:00",
+    "issuance": "2026-12-25T12:42:00-06:00",
+    "event": "0053",
+    "sig": "W",
+    "wfo": "KMOB",
+    "idp_filedate": 1798224580000,
+    "idp_ingestdate": 1798224619000,
+    "cap_id": "urn:oid:2.49.0.1.840.0.1585de11a1d0689bd62c8ed516e8f74036dd9b66.001.1"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": 3,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [-68.58, 45.45],
+      [-68.04, 44.48],
+      [-67.73, 44.65],
+      [-67.75, 44.57],
+      [-66.96, 44.81],
+      [-67.06, 44.91],
+      [-68.58, 45.45]
+     ]
+    ]
+   },
+   "properties": {
+    "objectid": 3,
+    "prod_type": "Flood Advisory",
+    "msg_type": "FLS",
+    "phenom": "FA",
+    "url": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.cad24525cdc0f7a2646a5bde4375e8519392b5d8.001.1",
+    "expiration": "2026-12-25T15:45:00-05:00",
+    "onset": "2026-12-25T13:16:00-05:00",
+    "ends": "2026-12-25T15:45:00-05:00",
+    "issuance": "2026-12-25T13:16:00-05:00",
+    "event": "0028",
+    "sig": "Y",
+    "wfo": "KCAR",
+    "idp_filedate": 1798224580000,
+    "idp_ingestdate": 1798224619000,
+    "cap_id": "urn:oid:2.49.0.1.840.0.cad24525cdc0f7a2646a5bde4375e8519392b5d8.001.1"
+   }
+  }
+ ]
+}

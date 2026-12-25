@@ -1,0 +1,37 @@
+name: nws
+title: "NWS: U.S. Weather Warnings"
+description: >
+  The current watches, warnings and advisories for weather in the United States with their areas, from the National
+  Weather Service.
+version: 0.0.1
+logo:
+  light_theme: logo/light.svg
+  dark_theme: logo/dark.svg
+  monochrome: logo/monochrome.svg
+
+functions:
+  - name: nws_warnings
+    kind: table
+    description: "Current watches, warnings and advisories."
+    parameters:
+      - name: bbox
+        type: varchar
+      - name: where
+        type: varchar
+        optional: true
+      - name: max_allowable_offset
+        type: double
+        optional: true
+      - name: page_size
+        type: bigint
+        optional: true
+
+examples:
+  - title: "Current watches, warnings and advisories"
+    description: The first 10 rows in a bounding box.
+    function: nws_warnings
+    statements:
+      - |
+        SELECT *
+        FROM nws_warnings('-125.0,24.0,-66.0,50.0')
+        LIMIT 10
