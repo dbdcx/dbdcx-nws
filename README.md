@@ -12,7 +12,7 @@ A [dbdcx](https://github.com/dbdcx/dbdc-extension-sdk) extension. The current wa
 weather in the United States with their areas, from the National Weather Service. [More](docs/nws.md).
 
 ```sql
-SELECT * FROM nws_warnings('-125.0,24.0,-66.0,50.0') LIMIT 10
+SELECT * FROM nws_warnings(ARRAY[-125.0, 24.0, -66.0, 50.0]) LIMIT 10
 ```
 
 ```sh

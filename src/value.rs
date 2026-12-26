@@ -3,8 +3,9 @@
 use std::sync::Arc;
 
 use dbdcx::Error;
-use dbdcx::arrow_array::{ArrayRef, Int64Array, RecordBatch, StringArray};
-use dbdcx::arrow_schema::{DataType, Field, Schema};
+use dbdcx::arrow_array::types::{ArrowTimestampType, TimestampMicrosecondType};
+use dbdcx::arrow_array::{ArrayRef, Int64Array, RecordBatch, StringArray, TimestampMicrosecondArray};
+use dbdcx::arrow_schema::{DataType, Field, Schema, TimeUnit};
 use serde_json::Value;
 
 use crate::geometry;
@@ -13,6 +14,8 @@ use crate::geometry;
 pub enum Type {
     Varchar,
     BigInt,
+    /// From milliseconds since 1970, or ISO 8601
+    Timestamp,
     /// WKT, which SQL casts to a geography
     Geometry,
 }
@@ -25,11 +28,28 @@ pub fn schema(columns: &[Column]) -> Schema {
         let data_type = match kind {
             Type::Varchar => DataType::Utf8,
             Type::BigInt => DataType::Int64,
+            Type::Timestamp => DataType::Timestamp(TimeUnit::Microsecond, Some("UTC".into())),
             Type::Geometry => DataType::Utf8,
         };
         Field::new(name.to_string(), data_type, true)
     };
     Schema::new(columns.iter().map(field).collect::<Vec<_>>())
+}
+
+/// The microseconds since 1970 of an ISO 8601 time. Without an offset it is UTC.
+fn timestamp(text: &str) -> Option<i64> {
+    let (date, time) = text.split_at_checked(10)?;
+    let (time, offset) = time.split_at(time.find(['Z', '+', '-']).unwrap_or(time.len()));
+    let time = format!("{date}T{}", time.get(1..)?).parse().ok()?;
+    let minutes = match offset.split_at_checked(1) {
+        None | Some(("Z", "")) => 0,
+        Some((sign, offset)) => {
+            let (hours, minutes) = offset.split_once(':')?;
+            let minutes = hours.parse::<i64>().ok()? * 60 + minutes.parse::<i64>().ok()?;
+            if sign == "-" { -minutes } else { minutes }
+        }
+    };
+    Some(TimestampMicrosecondType::from_naive_datetime(time, None)? - minutes * 60_000_000)
 }
 
 /// Records as rows. A value that does not have the type of its column is NULL.
@@ -40,6 +60,13 @@ pub fn rows(records: &[Value], columns: &[Column]) -> Result<RecordBatch, Error>
         match kind {
             Type::Varchar => Arc::new(StringArray::from_iter(values.map(|value| value?.as_str()))),
             Type::BigInt => Arc::new(Int64Array::from_iter(values.map(|value| value?.as_i64()))),
+            Type::Timestamp => Arc::new(
+                TimestampMicrosecondArray::from_iter(values.map(|value| match value? {
+                    Value::String(text) => timestamp(text),
+                    value => value.as_i64()?.checked_mul(1000),
+                }))
+                .with_timezone("UTC"),
+            ),
             Type::Geometry => Arc::new(StringArray::from_iter(
                 records.iter().map(|record| geometry::from_geojson(&record["geometry"])),
             )),
@@ -57,20 +84,37 @@ mod tests {
     use super::*;
 
     #[test]
+    fn timestamps_are_microseconds_since_1970() {
+        for (text, seconds) in [
+            ("1970-01-01T01:00:00Z", Some(3_600.0)),
+            ("1970-01-01T01:00:00", Some(3_600.0)),
+            ("1970-01-01T01:00:00+01:00", Some(0.0)),
+            ("1970-01-01 00:00:01.25-01:30", Some(5_401.25)),
+            ("1970-01-01T25:00:00Z", None),
+            ("1970-01-01T01:00:00+x", None),
+            ("1970-01-01", None),
+            (" ", None),
+        ] {
+            assert_eq!(timestamp(text), seconds.map(|s: f64| (s * 1e6) as i64), "{text}");
+        }
+    }
+
+    #[test]
     fn values_have_the_type_of_their_column_or_are_null() {
         let columns = [
             ("varchar", Type::Varchar),
             ("bigint", Type::BigInt),
+            ("timestamp", Type::Timestamp),
             ("geometry", Type::Geometry),
         ];
         let records = [
             json!({
                 "properties": {
-                    "varchar": "a", "bigint": 9007199254740993_i64
+                    "timestamp": 0, "varchar": "a", "bigint": 9007199254740993_i64
                 },
                 "geometry": {"type": "Point", "coordinates": [1, 2]}
             }),
-            json!({"properties": {"varchar": [], "bigint": "n/a"}, "geometry": null}),
+            json!({"properties": {"timestamp": "n/a", "varchar": [], "bigint": "n/a"}, "geometry": null}),
             json!({"properties": null}),
         ];
         let rows = rows(&records, &columns).unwrap();

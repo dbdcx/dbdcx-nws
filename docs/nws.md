@@ -29,12 +29,12 @@ empty result is worth a second query.
 `nws_warnings(bbox, where => …, max_allowable_offset => …, page_size => …)`: Current watches, warnings and advisories.
 
 ```sql
-SELECT * FROM nws_warnings('-125.0,24.0,-66.0,50.0') LIMIT 10
+SELECT * FROM nws_warnings(ARRAY[-125.0, 24.0, -66.0, 50.0]) LIMIT 10
 ```
 
 | Argument | Type | Default | |
 | --- | --- | --- | --- |
-| `bbox` | varchar | required | west,south,east,north in EPSG:4326 |
+| `bbox` | double[] | required | `ARRAY[west, south, east, north]` in EPSG:4326 |
 | `where` | varchar |  | ArcGIS WHERE clause on the layer's fields (not sent when NULL) |
 | `max_allowable_offset` | double | 0.0001 | simplify geometry by this many degrees (0.0001 is about 10 m); 0 for full detail; at least 0 |
 | `page_size` | bigint | 1000 | features per request (the service's maxRecordCount is 4000); at least 1 |
@@ -46,15 +46,15 @@ SELECT * FROM nws_warnings('-125.0,24.0,-66.0,50.0') LIMIT 10
 | `msg_type` | varchar | Message Type |
 | `phenom` | varchar | Hazard Abbreviation |
 | `url` | varchar | URL |
-| `expiration` | varchar | Expiration |
-| `onset` | varchar | Onset |
-| `ends` | varchar | Ends |
-| `issuance` | varchar | Issuance |
+| `expiration` | timestamp with time zone | Expiration |
+| `onset` | timestamp with time zone | Onset |
+| `ends` | timestamp with time zone | Ends |
+| `issuance` | timestamp with time zone | Issuance |
 | `event` | varchar | Event |
 | `sig` | varchar | Alert Type |
 | `wfo` | varchar | Forecast Office |
-| `idp_filedate` | bigint | GIS File Date |
-| `idp_ingestdate` | bigint | GIS Ingest Date |
+| `idp_filedate` | timestamp with time zone | GIS File Date |
+| `idp_ingestdate` | timestamp with time zone | GIS Ingest Date |
 | `cap_id` | varchar | Message ID |
 | `geometry` | varchar (WKT) | esriGeometryPolygon, EPSG:4326 |
 

@@ -15,7 +15,7 @@ functions:
     description: "Current watches, warnings and advisories."
     parameters:
       - name: bbox
-        type: varchar
+        type: {name: array, element: double}
       - name: where
         type: varchar
         optional: true
@@ -33,5 +33,5 @@ examples:
     statements:
       - |
         SELECT *
-        FROM nws_warnings('-125.0,24.0,-66.0,50.0')
+        FROM nws_warnings(ARRAY[-125.0, 24.0, -66.0, 50.0])
         LIMIT 10
